@@ -4,8 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Sonic Waves</title>
+
+  <!-- jQuery CDN -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
   <style>
-    /* Define the palette as CSS variables */
     :root {
       --dark-blue: #0C2B4E;
       --medium-blue: #1A3D64;
@@ -24,27 +27,26 @@
       background: var(--medium-blue);
       padding: 20px;
       text-align: center;
+      display: none; /* for jQuery fade-in */
     }
     header h1 {
       margin: 0;
       font-size: 2.5em;
       color: var(--tealish);
     }
-    header p {
-      margin: 5px 0 0;
-      color: var(--light-gray);
-    }
 
     nav {
       background: var(--dark-blue);
       padding: 10px;
       text-align: center;
+      display: none; /* fade-in */
     }
     nav a {
       color: var(--light-gray);
-      text-decoration: none;
       margin: 0 15px;
       font-size: 1.1em;
+      text-decoration: none;
+      cursor: pointer;
     }
     nav a:hover {
       color: var(--tealish);
@@ -54,31 +56,21 @@
       padding: 40px;
       max-width: 900px;
       margin: auto;
+      opacity: 0; /* fade-in on scroll */
+      transition: opacity 1s ease;
     }
 
-    .members ul {
-      list-style: none;
-      padding: 0;
+    .visible {
+      opacity: 1;
     }
+
     .members li {
-      margin-bottom: 15px;
-      font-size: 1.2em;
+      margin-bottom: 12px;
+      transition: transform 0.3s ease;
     }
-
-    .members img {
-      width: 150px;
-      border-radius: 50%;
-      border: 3px solid var(--tealish);
-    }
-
-    section#music ul,
-    section#tour ul {
-      list-style-type: none;
-      padding: 0;
-    }
-    section#music li,
-    section#tour li {
-      margin-bottom: 10px;
+    .members li:hover {
+      transform: translateX(10px);
+      color: var(--tealish);
     }
 
     footer {
@@ -86,15 +78,14 @@
       padding: 20px;
       text-align: center;
       color: var(--light-gray);
+      margin-top: 20px;
+      display: none; /* fade-in */
     }
 
-    /* A little accent box style */
     .accent {
       background: var(--tealish);
-      color: var(--light-gray);
-      padding: 10px;
-      border-radius: 5px;
-      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 4px;
     }
   </style>
 </head>
@@ -106,11 +97,11 @@
   </header>
 
   <nav>
-    <a href="#about">About</a>
-    <a href="#members">Band Members</a>
-    <a href="#music">Music</a>
-    <a href="#tour">Tour Dates</a>
-    <a href="#contact">Contact</a>
+    <a data-target="#about">About</a>
+    <a data-target="#members">Band Members</a>
+    <a data-target="#music">Music</a>
+    <a data-target="#tour">Tour Dates</a>
+    <a data-target="#contact">Contact</a>
   </nav>
 
   <section id="about" class="section">
@@ -126,8 +117,6 @@
       <li><strong>Leo Quinn</strong> – Drums</li>
       <li><strong>Sara Lee</strong> – Keyboard / Backing Vocals</li>
     </ul>
-    <!-- Example image (you could add real images) -->
-    <!-- <img src="alex.jpg" alt="Alex Ryder"> -->
   </section>
 
   <section id="music" class="section">
@@ -159,5 +148,43 @@
     <p>© 2025 The Sonic Waves. All Rights Reserved.</p>
   </footer>
 
+  <!-- jQuery Script -->
+  <script>
+    $(document).ready(function () {
+
+      // Fade in header, nav, and footer
+      $("header").fadeIn(800);
+      $("nav").delay(400).fadeIn(800);
+      $("footer").delay(600).fadeIn(800);
+
+      // Smooth scrolling for nav links
+      $("nav a").on("click", function () {
+        const target = $(this).data("target");
+        $("html, body").animate(
+          {
+            scrollTop: $(target).offset().top - 10
+          },
+          700
+        );
+      });
+
+      // Fade-in sections when they appear on screen
+      function showSections() {
+        $(".section").each(function () {
+          const sectionTop = $(this).offset().top;
+          const scrollPos = $(window).scrollTop();
+          const windowHeight = $(window).height();
+
+          if (scrollPos + windowHeight > sectionTop + 100) {
+            $(this).addClass("visible");
+          }
+        });
+      }
+
+      showSections();
+      $(window).on("scroll", showSections);
+
+    });
+  </script>
 </body>
 </html>
